@@ -1,0 +1,105 @@
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+
+// Product class
+class Product {
+public:
+    int id;
+    string name;
+    double price;
+
+    Product(int id, string name, double price) : id(id), name(name), price(price) {}
+};
+
+// User class
+class User {
+public:
+    string username;
+    vector<Product> cart;
+
+    User(string username) : username(username) {}
+
+    void addToCart(Product product) {
+        cart.push_back(product);
+        cout << product.name << " added to cart.\n";
+    }
+
+    void viewCart() {
+        cout << "\nYour Cart:\n";
+        double total = 0;
+        for (const auto& product : cart) {
+            cout << "- " << product.name << " ($" << product.price << ")\n";
+            total += product.price;
+        }
+        cout << "Total: $" << total << "\n";
+    }
+};
+
+// E-commerce system class
+class ECommerceSystem {
+private:
+    vector<Product> products;
+    User* currentUser;
+
+public:
+    ECommerceSystem() : currentUser(nullptr) {}
+
+    void addProduct(int id, string name, double price) {
+        products.emplace_back(id, name, price);
+    }
+
+    void listProducts() {
+        cout << "\nAvailable Products:\n";
+        for (const auto& product : products) {
+            cout << product.id << ". " << product.name << " ($" << product.price << ")\n";
+        }
+    }
+
+    void login(string username) {
+        currentUser = new User(username);
+        cout << "Welcome, " << username << "!\n";
+    }
+
+    void addToCart(int productId) {
+        if (!currentUser) {
+            cout << "Please log in first.\n";
+            return;
+        }
+        for (const auto& product : products) {
+            if (product.id == productId) {
+                currentUser->addToCart(product);
+                return;
+            }
+        }
+        cout << "Product not found.\n";
+    }
+
+    void viewCart() {
+        if (!currentUser) {
+            cout << "Please log in first.\n";
+            return;
+        }
+        currentUser->viewCart();
+    }
+};
+
+// Main function
+int main() {
+    ECommerceSystem system;
+
+    // Adding products
+    system.addProduct(1, "Laptop", 999.99);
+    system.addProduct(2, "Smartphone", 499.99);
+    system.addProduct(3, "Headphones", 49.99);
+
+    // User interaction
+    system.login("JohnDoe");
+    system.listProducts();
+    system.addToCart(1);
+    system.addToCart(3);
+    system.viewCart();
+
+    return 0;
+}
